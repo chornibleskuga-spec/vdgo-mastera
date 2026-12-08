@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="background-color" content="#0A0A0A" />
+    <meta
+      name="description"
+      content="ВДГО Мастер — управление работами: кейсы, KPI планшет, кассы, прейскурант и напоминания."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ВДГО Мастер" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="ВДГО Мастер" />
+    <meta name="msapplication-TileColor" content="#0A0A0A" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json" />
+
+    <!-- Иконки: вектор для современных браузеров, PNG для установки и iOS -->
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="shortcut icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+    <meta name="msapplication-TileImage" content="./icon-192.png" />
+
+    <title>ВДГО Мастер — управление работами</title>
+
+    <!-- Тема одна — тёмная. Ставим её до загрузки бандла, чтобы не было вспышки
+         светлого экрана; chrome.js дальше держит её постоянно. -->
+    <script>
+      (function () {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.style.colorScheme = 'dark';
+        try { localStorage.setItem('vdgo_theme', 'dark'); } catch (e) {}
+      })();
+    </script>
+
+    <!-- Умный поиск по прейскуранту: слова в любом порядке, падежи, сокращения.
+         Загружается до бандла: приложение вызывает window.__vdgoPriceMatch. -->
+    <script src="./price-search.js?v=58"></script>
+
+    <!-- Действия, добавленные к приложению: миграции данных KPI, работа с кассами,
+         выгрузка табеля. Загружается ДО бандла и без defer: миграции должны
+         пройти раньше, чем приложение прочитает localStorage. -->
+    <script src="./actions.js?v=58"></script>
+
+    <!-- Собранное приложение (исходников в репозитории нет, см. README) -->
+    <script type="module" crossorigin src="./assets/index-BPE8RHuQ.js?v=58"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BxHpXEWR.css" />
+
+    <!-- Фирменная тема: палитра, каркас, светлая и тёмная темы -->
+    <link rel="stylesheet" href="./theme.css?v=64" />
+    <!-- Набор линейных иконок приложения -->
+    <link rel="stylesheet" href="./icons.css?v=58" />
+    <!-- Каркас: боковая панель, бренд-блок, группы разделов, меню на телефоне -->
+    <script src="./chrome.js?v=64" defer></script>
+    <!-- Свои окна подтверждения вместо системных: системные не показываются
+         в приложении с домашнего экрана iOS и блокируются в Chrome -->
+    <script src="./dialogs.js?v=58" defer></script>
+
+    <!-- «Раздел границ»: генерация акта, справки ТО и схемы газопровода.
+         Тяжёлые библиотеки (ExcelJS, JSZip, SheetJS) и распознавание текста
+         подгружаются лениво, только когда пользователь работает с разделом. -->
+    <link rel="stylesheet" href="./boundaries.css?v=63" />
+    <script src="./boundaries.js?v=63" defer></script>
+  </head>
+  <body>
+    <div id="root">
+      <div style="padding:56px 40px;font-family:inherit;text-align:center;color:var(--text-secondary)">
+        <h1>ВДГО Мастер</h1>
+        <p>Загрузка...</p>
+        <noscript>JavaScript должен быть включен</noscript>
+      </div>
+    </div>
+    <script>
+      // Понятная ошибка вместо пустого экрана, если приложение не смонтировалось
+      window.addEventListener('error', function (e) {
+        var root = document.getElementById('root');
+        if (root) root.innerHTML = '<pre style="padding:20px;color:#c00;font-family:monospace;font-size:13px;line-height:1.5;background:#fee;border:1px solid #fcc;border-radius:8px;margin:20px;overflow:auto;max-height:80vh"><b>JS Error:</b> ' + e.message + '\n\n<b>File:</b> ' + (e.filename || '') + '\n<b>Line:</b> ' + (e.lineno || '') + ':' + (e.colno || '') + '\n\n<b>Stack:</b>\n' + ((e.error && e.error.stack) || 'N/A') + '</pre>';
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var root = document.getElementById('root');
+        if (root) root.innerHTML = '<pre style="padding:20px;color:#c00;font-family:monospace;font-size:13px;line-height:1.5;background:#fee;border:1px solid #fcc;border-radius:8px;margin:20px;overflow:auto;max-height:80vh"><b>Unhandled Promise Rejection:</b> ' + e.reason + '\n\n<b>Stack:</b>\n' + ((e.reason && e.reason.stack) || 'N/A') + '</pre>';
+      });
+    </script>
+
+    <script>
+      // Регистрация service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').then(function (registration) {
+            console.log('SW registered: ', registration.scope);
+          }).catch(function (error) {
+            console.log('SW registration failed: ', error);
+          });
+        });
+      }
+
+      // Для компонента установки приложения
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.__deferredInstallPrompt = e;
+      });
+      window.addEventListener('appinstalled', () => {
+        window.__deferredInstallPrompt = null;
+      });
+    </script>
+    <script>
+      // Если приложение не поднялось за 8 секунд — показываем, чего не хватает.
+      // Чаще всего это открытие файла напрямую (file://) или не загрузившийся
+      // бандл: тогда вместо «Загрузка...» появится понятная подсказка.
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (!root || !/Загрузка/.test(root.textContent || '')) return;
+        var info =
+          'Приложение не запустилось.\n\n' +
+          'Адрес страницы: ' + location.href + '\n' +
+          'Файл приложения: ./assets/index-BPE8RHuQ.js?v=58\n\n';
+        if (location.protocol === 'file:') {
+          root.innerHTML =
+            '<pre style="padding:20px;font-family:monospace;font-size:13px;line-height:1.6;background:#fee;color:#900;border:1px solid #fcc;border-radius:10px;margin:20px;white-space:pre-wrap">' +
+            info +
+            'Страница открыта как файл (file://). Так приложение не работает — нужен адрес http:// или https://: локальный сервер (start.bat) или адрес GitHub Pages.</pre>';
+          return;
+        }
+        var probe = document.createElement('script');
+        probe.src = './assets/index-BPE8RHuQ.js?v=58';
+        probe.onerror = function () {
+          root.innerHTML =
+            '<pre style="padding:20px;font-family:monospace;font-size:13px;line-height:1.6;background:#fee;color:#900;border:1px solid #fcc;border-radius:10px;margin:20px;white-space:pre-wrap">' +
+            info +
+            'Файл приложения не загрузился (404). Проверьте, что в корне лежат index.html и папка assets с файлами из архива — без вложенной папки.</pre>';
+        };
+        document.head.appendChild(probe);
+      }, 8000);
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+
+

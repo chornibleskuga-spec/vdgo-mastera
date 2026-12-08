@@ -1,0 +1,1736 @@
+/* =============================================================================
+   ВДГО Мастер — тема «Графит»
+   -----------------------------------------------------------------------------
+   Одна тёмная тема для ежедневного инструмента мастера ВДГО. Характер: точный,
+   собранный, немного тёплый. Мир продукта — ночная смена и приборная панель:
+   графитовые поверхности, волосяные границы, приглушённые подписи и латунный
+   акцент, как индикатор на панели.
+
+   Палитра
+     фон            #0A0A0A
+     панели         #121212 / #171717 / #1C1C1C
+     границы        rgba(255,255,255,.08)
+     текст          #F2F2F0 / #A6A6A0 / #71716C
+     акцент         #D9A35C (латунь)
+     семантика      зелёный — в работе, красный — списание, жёлтый — внимание
+
+   Файл подключается после CSS приложения и является внешним слоем: бандл не
+   меняется. Светлой темы нет — переключатель темы скрывается chrome.js.
+
+   Разметку хрома (бренд, группы разделов, меню на телефоне) строит chrome.js:
+   классы .vdgo-*.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Шрифт
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/inter-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Токены
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* Нейтральная шкала — графит. */
+  --ink-950: #050505;
+  --ink-900: #0a0a0a;
+  --ink-850: #0d0d0d;
+  --ink-800: #121212;
+  --ink-750: #161616;
+  --ink-700: #1a1a1a;
+  --ink-650: #1f1f1f;
+  --ink-600: #262626;
+
+  /* Текст: три роли. */
+  --text-primary: #f2f2f0;
+  --text-secondary: #a6a6a0;
+  --text-tertiary: #82827c;
+
+  /* Акцент — латунь. */
+  --accent: #d9a35c;
+  --accent-hover: #e9b976;
+  --accent-ink: #d9a35c;
+  --accent-tint: rgba(217, 163, 92, 0.12);
+  --accent-border: rgba(217, 163, 92, 0.28);
+  --accent-solid: #ededea;
+  --on-accent: #0a0a0a;
+  --focus-ring: rgba(217, 163, 92, 0.32);
+
+  /* Поверхности. */
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #121212;
+  --bg-tertiary: #1a1a1a;
+  --surface: #121212;
+  --surface-hover: rgba(255, 255, 255, 0.045);
+  --card-bg: #121212;
+  --table-head-bg: #141414;
+  --side-panel-bg: #101010;
+
+  /* Границы — волосяные. */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --input-bg: #101010;
+  --input-border: rgba(255, 255, 255, 0.12);
+
+  /* Семантика, приглушённая под графит. */
+  --success: #63c08d;
+  --success-soft: rgba(99, 192, 141, 0.12);
+  --success-border: rgba(99, 192, 141, 0.28);
+  --success-ink: #8ad6ab;
+  --warning: #e7b84d;
+  --warning-soft: rgba(231, 184, 77, 0.12);
+  --warning-border: rgba(231, 184, 77, 0.28);
+  --warning-ink: #f0cc78;
+  --danger: #e07368;
+  --danger-soft: rgba(224, 115, 104, 0.12);
+  --danger-border: rgba(224, 115, 104, 0.28);
+  --danger-ink: #f09a91;
+
+  /* Стекло, затемнение, тени — только нейтральные. */
+  --glass-bg: #141414;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --overlay: rgba(0, 0, 0, 0.72);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-floating: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.07);
+
+  /* Боковая панель. */
+  --sidebar-bg: #0b0b0b;
+  --sidebar-text: #918f89;
+  --sidebar-text-active: #f2f2f0;
+  --sidebar-active-bg: #1b1b1b;
+  --sidebar-hover-bg: #141414;
+  --sidebar-line: rgba(255, 255, 255, 0.07);
+  --sidebar-width: 248px;
+  --sidebar-rail: 68px;
+
+  /* Геометрия. */
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --titlebar-h: 52px;
+
+  /* Токены shadcn/ui из бандла — переведены на графит. */
+  --background: 0 0% 4%;
+  --foreground: 60 4% 95%;
+  --card: 0 0% 7%;
+  --card-foreground: 60 4% 95%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 60 4% 95%;
+  --primary: 36 62% 60%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 60 4% 95%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 45 3% 60%;
+  --accent-foreground: 0 0% 4%;
+  --destructive: 5 64% 67%;
+  --destructive-foreground: 0 0% 4%;
+  --input: 0 0% 12%;
+  --ring: 36 62% 60%;
+  --radius: 0.625rem;
+  --sidebar-background: 0 0% 4%;
+  --sidebar-foreground: 60 4% 95%;
+  --sidebar-primary: 36 62% 60%;
+  --sidebar-primary-foreground: 0 0% 4%;
+  --sidebar-accent: 0 0% 11%;
+  --sidebar-accent-foreground: 60 4% 95%;
+  --sidebar-border: 0 0% 12%;
+  --sidebar-ring: 36 62% 60%;
+}
+
+/* Светлой темы нет: даже если приложение выставит data-theme="light",
+   оформление остаётся графитовым. */
+[data-theme='light'] {
+  color-scheme: dark;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Базовые правила
+   -------------------------------------------------------------------------- */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
+    'Segoe UI Variable Text', 'Segoe UI', Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.004em;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.font-sans {
+  font-family: 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
+    'Segoe UI Variable Text', 'Segoe UI', Roboto, Arial, sans-serif !important;
+}
+.font-mono {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.excel-preview table {
+  font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Скроллбары — тонкие, графитовые. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+  background-clip: content-box;
+}
+
+::selection {
+  background: rgba(217, 163, 92, 0.28);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  transition: color 0.12s ease, background-color 0.15s ease,
+    border-color 0.15s ease, opacity 0.12s ease;
+}
+button:active {
+  opacity: 0.82;
+}
+#root *:active {
+  --tw-scale-x: 1 !important;
+  --tw-scale-y: 1 !important;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Поля ввода
+   -------------------------------------------------------------------------- */
+input,
+select,
+textarea {
+  border-radius: var(--radius-control);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* -----------------------------------------------------------------------------
+   5. Каркас приложения
+   -------------------------------------------------------------------------- */
+html[data-vdgo-chrome='1'] body {
+  padding-top: var(--vdgo-bar-h, 0px);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+#root > div {
+  height: calc(100vh - var(--vdgo-bar-h, 0px)) !important;
+  background: var(--bg-primary);
+  animation: vdgoFadeIn 0.16s ease-out;
+}
+@supports (height: 100dvh) {
+  #root > div {
+    height: calc(100dvh - var(--vdgo-bar-h, 0px)) !important;
+  }
+}
+html[data-vdgo-bar='1'] {
+  --vdgo-bar-h: var(--titlebar-h);
+}
+
+#root main {
+  background: var(--bg-primary);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* -----------------------------------------------------------------------------
+   6. Полоса на телефоне
+   -------------------------------------------------------------------------- */
+.vdgo-titlebar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--titlebar-h);
+  z-index: 10000;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  background: #0b0b0b;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-vdgo-bar='1'] .vdgo-titlebar {
+  display: flex;
+}
+.vdgo-titlebar-brand {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+.vdgo-titlebar-brand em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.vdgo-titlebar-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: block;
+}
+.vdgo-burger {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #141414;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+.vdgo-burger:hover {
+  background: #1c1c1c;
+}
+.vdgo-burger span {
+  display: block;
+  position: relative;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.vdgo-burger span::before,
+.vdgo-burger span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.vdgo-burger span::before {
+  top: -5px;
+}
+.vdgo-burger span::after {
+  top: 5px;
+}
+
+/* Кнопка «Домик» в полосе: единственная кнопка на всех страницах телефона. */
+.vdgo-house {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #141414;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+.vdgo-house:hover {
+  background: #1c1c1c;
+  border-color: var(--border-strong);
+}
+.vdgo-house svg {
+  width: 18px;
+  height: 18px;
+}
+html[data-vdgo-home='1'] .vdgo-house {
+  display: none;
+}
+
+/* -----------------------------------------------------------------------------
+   6.1 Главный экран телефона: плитки разделов
+   -------------------------------------------------------------------------- */
+.vdgo-home {
+  display: none;
+  position: fixed;
+  top: var(--titlebar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8500;
+  background: var(--bg-primary);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+html[data-vdgo-home='1'] .vdgo-home {
+  display: block;
+}
+.vdgo-home-inner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.vdgo-home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.vdgo-home-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vdgo-home-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.vdgo-home-back {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ink-800);
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+}
+.vdgo-home-back:hover {
+  background: var(--ink-700);
+  color: var(--text-primary);
+}
+.vdgo-tile {
+  grid-column: span 1;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: 112px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--ink-800);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.vdgo-tile:hover {
+  background: var(--ink-750);
+  border-color: var(--border-strong);
+}
+.vdgo-tile-wide {
+  grid-column: 1 / -1;
+  min-height: 92px;
+}
+.vdgo-tile-feature {
+  border-color: var(--accent-border);
+  background: linear-gradient(180deg, rgba(217, 163, 92, 0.07), rgba(217, 163, 92, 0));
+  background-color: var(--ink-800);
+}
+.vdgo-tile-feature .vdgo-tile-icon {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.vdgo-tile-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--ink-700);
+  color: var(--text-secondary);
+}
+.vdgo-tile-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.vdgo-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 1px;
+}
+.vdgo-tile-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.vdgo-tile-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-tertiary);
+}
+.vdgo-tile-chevron {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  color: var(--text-tertiary);
+  opacity: 0.7;
+  display: flex;
+}
+.vdgo-tile-wide .vdgo-tile-chevron {
+  top: 14px;
+  bottom: auto;
+}
+
+@media (min-width: 900px) {
+  .vdgo-home,
+  .vdgo-house {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  /* На телефоне бокового меню нет: навигация — плитками на главном экране. */
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 {
+    display: none !important;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   7. Иконки пунктов меню (маску подставляет chrome.js)
+   -------------------------------------------------------------------------- */
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button::before,
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > button::before {
+  content: '';
+  width: var(--vdgo-icon-size, 0px);
+  height: var(--vdgo-icon-size, 0px);
+  flex: 0 0 var(--vdgo-icon-size, 0px);
+  background-color: currentColor;
+  -webkit-mask-image: var(--vdgo-icon);
+  mask-image: var(--vdgo-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  opacity: 0.9;
+}
+
+/* -----------------------------------------------------------------------------
+   8. Боковая панель (широкий экран)
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  html[data-vdgo-sidebar='1'] #root > div {
+    flex-direction: row !important;
+  }
+
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    height: auto !important;
+    flex: 0 0 var(--sidebar-width);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1px;
+    padding: 0 0 10px;
+    border-bottom: none !important;
+    border-right: 1px solid var(--sidebar-line);
+    background: var(--sidebar-bg) !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+      min-width 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+      flex-basis 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button,
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > button {
+    width: auto !important;
+    margin: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 7px 10px !important;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--sidebar-text) !important;
+  }
+
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button:not([style*='sidebar-active-bg']):hover,
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > button:not([style*='sidebar-active-bg']):hover {
+    background: var(--sidebar-hover-bg) !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* Активный раздел: ступень поверхности и латунный индикатор слева —
+     подпись этого интерфейса. */
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 button[style*='sidebar-active-bg'] {
+    background: var(--sidebar-active-bg) !important;
+    color: var(--sidebar-text-active) !important;
+    font-weight: 500;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 button[style*='sidebar-active-bg']::before {
+    opacity: 1;
+    color: var(--accent);
+    background-color: var(--accent);
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 button[style*='sidebar-active-bg'] span {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: var(--text-primary) !important;
+  }
+
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex-1 {
+    flex: 1 1 auto;
+    min-height: 10px;
+    order: 2;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 {
+    order: 3;
+    border-top: 1px solid var(--sidebar-line);
+    padding: 10px 6px 0;
+    margin: 4px 10px 0;
+    color: var(--sidebar-text);
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > span {
+    max-width: none !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--sidebar-text);
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    opacity: 0.7;
+    color: var(--sidebar-text) !important;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > button {
+    color: var(--sidebar-text);
+    border-radius: 7px;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > button:hover {
+    background: var(--sidebar-hover-bg) !important;
+    color: var(--text-primary);
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > button svg {
+    color: currentColor !important;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > .vdgo-sidebar-footer {
+    order: 4;
+  }
+
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button[title='Настройки'] {
+    order: 1;
+    justify-content: flex-start;
+    color: var(--sidebar-text) !important;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button[title='Настройки']:hover {
+    background: var(--sidebar-hover-bg) !important;
+    color: var(--text-primary) !important;
+  }
+  html[data-vdgo-sidebar='1'] #root > div > div.h-9 > button[title='Настройки'][style*='--accent'] {
+    background: var(--sidebar-active-bg) !important;
+    color: var(--sidebar-text-active) !important;
+    box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   9. Бренд-блок и группы разделов
+   -------------------------------------------------------------------------- */
+html[data-vdgo-sidebar='1'] .vdgo-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 66px;
+  padding: 16px 18px 14px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--sidebar-line);
+  box-sizing: border-box;
+}
+.vdgo-brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: block;
+  border-radius: 9px;
+}
+.vdgo-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+.vdgo-brand-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vdgo-brand-tag {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-vdgo-sidebar='1'] .vdgo-nav-group {
+  padding: 18px 20px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+html[data-vdgo-sidebar='1'] .vdgo-nav-group:first-of-type {
+  padding-top: 14px;
+}
+
+/* Кнопка сворачивания панели */
+.vdgo-sidebar-footer {
+  display: none;
+  flex: 0 0 auto;
+  margin: 6px 10px 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--sidebar-line);
+}
+html[data-vdgo-sidebar='1']:not([data-vdgo-drawer='1']) .vdgo-sidebar-footer {
+  display: block;
+}
+.vdgo-collapse {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sidebar-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.vdgo-collapse:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--text-primary);
+}
+.vdgo-collapse svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  opacity: 0.85;
+}
+.vdgo-collapse-glyph {
+  display: flex;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  opacity: 0.85;
+}
+.vdgo-collapse .vdgo-collapse-label {
+  font-size: inherit;
+  line-height: inherit;
+}
+#root > div > div.h-9 > button[data-vdgo-settings] > svg {
+  display: none;
+}
+#root > div > div.h-9 > button[data-vdgo-settings] > .vdgo-nav-label {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Свёрнутая панель */
+@media (min-width: 900px) {
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 {
+    width: var(--sidebar-rail);
+    min-width: var(--sidebar-rail);
+    flex-basis: var(--sidebar-rail);
+    padding-left: 0;
+    padding-right: 0;
+    overflow: visible;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-brand {
+    min-height: 62px;
+    padding: 14px 0;
+    justify-content: center;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-brand-text,
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-nav-group,
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-collapse .vdgo-collapse-label {
+    display: none;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > button,
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > button {
+    width: 40px !important;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    padding: 9px 0 !important;
+    overflow: visible;
+    position: relative;
+  }
+  /* Обёртка группы — такой же ширины, как обычные пункты, иначе иконка
+     «Истории»/«Справочников» уезжает влево относительно остальных. */
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative {
+    width: 40px;
+    margin: 0 auto;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > button {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > button > span {
+    position: absolute;
+    top: 2px;
+    right: 1px;
+    font-size: 9px;
+    line-height: 1.1;
+    padding: 0 3px;
+    border-radius: 999px;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > button > span.vdgo-nav-label {
+    position: static;
+    font-size: 0;
+    line-height: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > button > svg {
+    display: none;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 {
+    position: absolute !important;
+    left: calc(100% + 10px) !important;
+    top: 0 !important;
+    margin: 0 !important;
+    min-width: 210px;
+    background: var(--ink-750) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--shadow-floating) !important;
+    padding: 5px !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 > button {
+    justify-content: flex-start;
+    font-size: 13px;
+    padding: 7px 10px;
+    color: var(--text-primary) !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 > button:hover {
+    background: var(--ink-650) !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 > span {
+    display: none;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-sidebar-footer {
+    width: 40px;
+    margin: 6px auto 0;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-collapse {
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    padding: 9px 0;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-sidebar-collapsed='1'] .vdgo-collapse svg {
+    transform: scaleX(-1);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   10. Подменю «История» и «Справочники»
+   -------------------------------------------------------------------------- */
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 2px 10px 4px 24px !important;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--sidebar-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 0 0 8px !important;
+  overflow: visible;
+}
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 > button {
+  width: 100%;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: var(--sidebar-text);
+  text-align: left;
+  white-space: nowrap;
+}
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 > button:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--text-primary);
+}
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > button {
+  position: relative;
+}
+html[data-vdgo-sidebar='1'] #root > div > div.h-9 > div.relative > button > svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  opacity: 0.55;
+  flex: 0 0 14px;
+}
+
+/* -----------------------------------------------------------------------------
+   11. Телефон и узкий планшет: меню-ящик
+   -------------------------------------------------------------------------- */
+@media (max-width: 899px) {
+  :root {
+    --titlebar-h: 52px;
+  }
+
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 {
+    position: fixed;
+    top: var(--titlebar-h);
+    bottom: 0;
+    left: 0;
+    z-index: 9000;
+    width: min(84vw, 320px);
+    min-width: 0;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1px;
+    padding: 0 0 max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-104%);
+    transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--sidebar-bg) !important;
+    border-right: 1px solid var(--sidebar-line);
+    border-bottom: none !important;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.5);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'][data-vdgo-sidebar-open='1'] #root > div > div.h-9 {
+    transform: translateX(0);
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > button,
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.relative > button {
+    width: auto !important;
+    margin: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    padding: 10px 10px !important;
+    border-radius: 9px;
+    min-height: 44px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--sidebar-text) !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] .vdgo-brand {
+    display: none;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] .vdgo-nav-group {
+    padding: 18px 24px 6px;
+    font-size: 11px;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] .vdgo-nav-group:first-of-type {
+    padding-top: 16px;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > button[style*='sidebar-active-bg'],
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.relative > button[style*='sidebar-active-bg'] {
+    background: var(--sidebar-active-bg) !important;
+    color: var(--sidebar-text-active) !important;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > button:not([style*='sidebar-active-bg']):hover,
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.relative > button:not([style*='sidebar-active-bg']):hover {
+    background: var(--sidebar-hover-bg) !important;
+    color: var(--text-primary) !important;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.relative > div.absolute.z-50 {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 2px 12px 6px 26px !important;
+    min-width: 0;
+    background: transparent !important;
+    border: 0 !important;
+    border-left: 1px solid var(--sidebar-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 0 8px !important;
+    overflow: visible;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.relative > button > svg {
+    margin-left: auto;
+    opacity: 0.55;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.flex-1 {
+    flex: 1 1 auto;
+    min-height: 10px;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 {
+    border-top: 1px solid var(--sidebar-line);
+    padding: 12px 6px 0;
+    margin: 4px 12px 0;
+  }
+  html[data-vdgo-sidebar='1'][data-vdgo-drawer='1'] #root > div > div.h-9 > div.flex.items-center.gap-1\.5 span {
+    font-size: 12px;
+    color: var(--sidebar-text);
+  }
+
+  .vdgo-drawer-backdrop {
+    position: fixed;
+    top: var(--titlebar-h);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8999;
+    background: var(--overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  html[data-vdgo-sidebar-open='1'] .vdgo-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   12. Поповеры, модальные окна, «шторка»
+   -------------------------------------------------------------------------- */
+#root div.absolute.z-50 {
+  background: var(--ink-750) !important;
+  border-color: var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-floating) !important;
+  padding: 5px !important;
+  overflow: hidden;
+}
+#root div.absolute.z-50 > button {
+  border-radius: 7px;
+}
+#root div.absolute.z-50 > button:hover {
+  background: var(--ink-650);
+}
+
+#root .fixed.inset-0.z-50 {
+  background: var(--overlay) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#root .fixed.inset-0.z-50 > div {
+  border-radius: var(--radius-card);
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-floating);
+}
+
+#root div[class*='z-[9999]'] {
+  background: var(--ink-800) !important;
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.5) !important;
+  border-left: 1px solid var(--border) !important;
+}
+#root div[class*='z-[9998]'] {
+  background: var(--overlay) !important;
+}
+
+/* -----------------------------------------------------------------------------
+   13. Экраны приложения
+   -------------------------------------------------------------------------- */
+#root main h2 {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+/* Иконки разделов: нейтральная плашка с латунным глифом вместо цветных
+   градиентов. */
+#root main div[style*='background: var(--accent)']:not(button),
+#root main div[style*='background: var(--success)']:not(button),
+#root main button > div[style*='background: var(--accent)'] {
+  background: var(--ink-700) !important;
+  border: 1px solid var(--border);
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+#root main div[style*='background: var(--accent)']:not(button) svg,
+#root main div[style*='background: var(--success)']:not(button) svg {
+  color: var(--accent) !important;
+}
+
+/* Главная кнопка: светлая плашка с тёмным текстом — как в референсах. */
+#root button[style*='background: var(--accent)'],
+#root a[style*='background: var(--accent)'] {
+  background: var(--accent-solid) !important;
+  color: var(--on-accent) !important;
+  box-shadow: none;
+}
+#root button[style*='background: var(--accent)']:hover {
+  background: #ffffff !important;
+}
+#root button[style*='background: var(--accent)'] svg {
+  color: currentColor !important;
+}
+
+/* Вторичные кнопки и «таблетки» с рамкой. */
+#root button[style*='background: var(--bg-secondary)'],
+#root button[style*='background: var(--input-bg)'] {
+  border-radius: var(--radius-control);
+}
+#root button[style*='background: var(--bg-secondary)']:hover,
+#root button[style*='background: var(--input-bg)']:hover {
+  background: var(--ink-650) !important;
+  border-color: var(--border-strong) !important;
+}
+
+/* Карточки: глубина из ступеней поверхности и контуров, без теней. */
+#root .shadow-sm,
+#root .shadow-md,
+#root .shadow-card,
+#root .shadow-lg {
+  box-shadow: none !important;
+}
+
+/* Таблицы */
+#root table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#root thead th {
+  text-transform: none;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-tertiary);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--table-head-bg);
+}
+#root thead tr {
+  background: var(--table-head-bg) !important;
+}
+#root tbody td {
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+#root tbody tr:hover > td {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+#root table td .font-mono,
+#root table td.font-mono {
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+}
+
+/* Служебные блоки с жёстким системным синим из бандла. */
+#root [class~='text-[#0071E3]'] {
+  color: var(--accent) !important;
+}
+#root [class~='bg-[#0071E3]/5'] {
+  background-color: var(--accent-tint) !important;
+}
+#root [class~='border-[#0071E3]/10'] {
+  border-color: var(--accent-border) !important;
+}
+#root [class~='hover:bg-[#0071E3]/[0.03]']:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+#root [class~='focus:border-[#0071E3]']:focus {
+  border-color: var(--accent) !important;
+}
+#root [class~='focus:ring-[#0071E3]/15']:focus {
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+#root [class~='bg-[#AF52DE]/10'] {
+  background-color: var(--accent-tint) !important;
+}
+#root [class~='text-[#8E3DAF]'] {
+  color: var(--accent) !important;
+}
+#root [class~='hover:bg-black/[0.02]']:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Статусные цвета: только свойства background/color/border, чтобы не
+   перекрашивать заливку ячейки и текст одновременно. */
+#root [style*='background: rgba(52, 199, 89, 0.12)'] {
+  background-color: var(--success-soft) !important;
+}
+#root [style*='border: 1px solid rgba(52, 199, 89, 0.25)'] {
+  border-color: var(--success-border) !important;
+}
+#root [style*='color: rgb(36, 138, 61)'] {
+  color: var(--success-ink) !important;
+}
+#root [style*='background: rgb(52, 199, 89)'] {
+  background-color: var(--success) !important;
+}
+#root [style*='background: rgba(255, 69, 58, 0.12)'] {
+  background-color: var(--danger-soft) !important;
+}
+#root [style*='border: 1px solid rgba(255, 69, 58, 0.25)'] {
+  border-color: var(--danger-border) !important;
+}
+#root [style*='color: rgb(209, 52, 56)'],
+#root [style*='color: rgb(215, 0, 21)'] {
+  color: var(--danger-ink) !important;
+}
+#root [style*='background: rgb(255, 59, 48)'] {
+  background-color: var(--danger-soft) !important;
+  color: var(--danger-ink) !important;
+  border: 1px solid var(--danger-border);
+}
+#root [style*='background: rgba(255, 149, 0, 0.12)'] {
+  background-color: var(--warning-soft) !important;
+}
+#root [style*='border: 1px solid rgba(255, 149, 0, 0.25)'] {
+  border-color: var(--warning-border) !important;
+}
+#root [style*='color: rgb(201, 52, 0)'] {
+  color: var(--warning-ink) !important;
+}
+#root [style*='background: rgba(10, 132, 255, 0.12)'] {
+  background-color: var(--accent-tint) !important;
+}
+
+/* Сводки-карточки в «Кассах»: оставляем нейтральную панель, цвет несёт
+   только цифра, а не вся плашка. */
+#root main div[style*='border: 1px solid rgba(52, 199, 89, 0.25)'],
+#root main div[style*='border: 1px solid rgba(255, 69, 58, 0.25)'],
+#root main div[style*='border: 1px solid rgba(255, 149, 0, 0.25)'] {
+  background-color: var(--ink-800) !important;
+  border-color: var(--border) !important;
+}
+
+/* Дежурства в KPI: смысл сохраняем, но убираем неоновые фиолетовый и розовый. */
+#root [style*='background: rgba(94, 92, 230, 0.22)'] {
+  background-color: rgba(138, 133, 200, 0.12) !important;
+}
+#root [style*='background: rgba(255, 55, 95, 0.2)'] {
+  background-color: rgba(200, 111, 133, 0.12) !important;
+}
+#root [style*='background: rgba(255, 55, 95, 0.20)'] {
+  background-color: rgba(200, 111, 133, 0.12) !important;
+}
+#root [style*='linear-gradient(135deg, rgba(94, 92, 230, 0.22) 0%, rgba(255, 55, 95, 0.20) 100%)'] {
+  background: linear-gradient(135deg, rgba(138, 133, 200, 0.12) 0%, rgba(200, 111, 133, 0.12) 100%) !important;
+}
+#root [style*='color: rgb(94, 92, 230)'] {
+  color: #9d98cf !important;
+}
+#root [style*='color: rgb(255, 55, 95)'] {
+  color: #d08c9d !important;
+}
+#root [style*='border: 1px solid rgba(94, 92, 230, 0.55)'] {
+  border-color: rgba(157, 152, 207, 0.35) !important;
+}
+#root [style*='border: 1px solid rgba(255, 55, 95, 0.5)'] {
+  border-color: rgba(208, 140, 157, 0.35) !important;
+}
+
+/* -----------------------------------------------------------------------------
+   14. KPI планшет
+   -------------------------------------------------------------------------- */
+/* Плотная сетка: 31 день и столбец «Ср» должны помещаться без обрезки. */
+#root table[style*='min-width: 864px'] thead th,
+#root table[style*='min-width: 864px'] tbody td {
+  padding: 3px 2px !important;
+}
+#root table[style*='min-width: 864px'] thead th {
+  font-size: 10px !important;
+}
+#root table tbody tr[data-kpi-group='first'] > td {
+  border-top: 1px solid var(--border) !important;
+  padding-top: 8px !important;
+}
+#root table tbody tr[data-kpi-group-row='1'] > td:last-child {
+  visibility: hidden;
+}
+#root table thead th:first-child,
+#root table tbody td:first-child,
+#root table tbody tr[data-kpi-group-header] > th:first-child {
+  width: 74px !important;
+  max-width: 74px !important;
+  min-width: 74px !important;
+  font-size: 10px !important;
+}
+#root table tbody td:first-child span.truncate {
+  max-width: 100%;
+}
+#root table tbody tr[data-kpi-group-header] > th:first-child {
+  white-space: normal !important;
+  line-height: 1.2;
+  font-size: 9px !important;
+  color: var(--text-tertiary);
+}
+
+/* Значение в ячейке: светлый текст на цветной заливке типа дня —
+   заливка кодирует день, текст всегда читается. */
+#root table tbody td input {
+  color: #f2f2f0 !important;
+  font-weight: 500;
+}
+#root table tbody td input:focus {
+  color: #ffffff !important;
+}
+
+/* -----------------------------------------------------------------------------
+   15. Экран входа
+   -------------------------------------------------------------------------- */
+#root > div.h-full.w-full.flex.items-center.justify-center {
+  background: #070707 !important;
+  position: relative;
+  overflow: hidden;
+}
+[data-theme='dark'] #root > div.h-full.w-full.flex.items-center.justify-center {
+  background: #070707 !important;
+}
+
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6 {
+  position: relative;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6::before {
+  content: 'Сервис газового оборудования';
+  display: block;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--text-tertiary);
+}
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6 h1 {
+  color: var(--text-primary) !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6 p {
+  color: var(--text-secondary) !important;
+  font-size: 12.5px !important;
+}
+
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6 > div:first-child {
+  width: 64px !important;
+  height: 64px !important;
+  margin-bottom: 18px !important;
+  border-radius: 14px !important;
+  background: url('./icon.svg') center / cover no-repeat !important;
+  box-shadow: 0 0 0 1px var(--border), 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+#root > div.h-full.w-full.flex.items-center.justify-center .text-center.mb-6 > div:first-child svg {
+  display: none;
+}
+
+#root > div.h-full.w-full.flex.items-center.justify-center form {
+  background: var(--ink-850) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  padding: 22px 20px 18px !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form > div:first-child > p {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary) !important;
+  margin-bottom: 10px !important;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form .space-y-2 > button {
+  background: var(--ink-800) !important;
+  border-color: var(--border) !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form .space-y-2 > button:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--ink-750) !important;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form .space-y-2 > button > div:first-child {
+  background: var(--ink-700) !important;
+  color: var(--accent) !important;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form > div:last-child button {
+  color: var(--text-secondary) !important;
+}
+#root > div.h-full.w-full.flex.items-center.justify-center form > div:last-child button:hover {
+  color: var(--accent) !important;
+}
+
+/* -----------------------------------------------------------------------------
+   16. Диалоги (разметка — dialogs.js)
+   -------------------------------------------------------------------------- */
+.vdgo-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.vdgo-dialog-layer[hidden] {
+  display: none;
+}
+.vdgo-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: vdgoFadeIn 0.16s ease-out;
+}
+.vdgo-dialog {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  width: min(100%, 380px);
+  padding: 20px 20px 16px;
+  background: var(--ink-800);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-floating);
+  animation: vdgoCardIn 0.18s ease-out;
+}
+.vdgo-dialog-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+}
+.vdgo-dialog-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vdgo-dialog-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.vdgo-dialog-text {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.vdgo-dialog-text:empty {
+  display: none;
+}
+.vdgo-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vdgo-dialog-btn {
+  min-width: 84px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--ink-750);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.vdgo-dialog-btn:hover {
+  background: var(--ink-650);
+  border-color: var(--border-strong);
+}
+.vdgo-dialog-btn--ok {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.vdgo-dialog-btn--ok:hover {
+  background: #ffffff;
+}
+.vdgo-dialog[data-danger='1'] .vdgo-dialog-btn--ok {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-border);
+}
+.vdgo-dialog[data-danger='1'] .vdgo-dialog-btn--ok:hover {
+  background: rgba(224, 115, 104, 0.2);
+}
+.vdgo-dialog-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+html.vdgo-dialog-open,
+html.vdgo-dialog-open body {
+  overflow: hidden;
+}
+.vdgo-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.vdgo-dialog-form[hidden] {
+  display: none;
+}
+.vdgo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.vdgo-field-label {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.vdgo-field-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  outline: none;
+}
+.vdgo-field-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.vdgo-dialog-error {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--danger-ink);
+}
+.vdgo-dialog-error[hidden] {
+  display: none;
+}
+
+/* -----------------------------------------------------------------------------
+   17. Анимации — короткие и спокойные
+   -------------------------------------------------------------------------- */
+@keyframes vdgoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes vdgoCardIn {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes vdgoMenuIn {
+  from { opacity: 0; translate: 0 -2px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes vdgoSheetIn {
+  from { translate: 100% 0; }
+  to { translate: 0 0; }
+}
+
+#root main > * {
+  animation: vdgoFadeIn 0.16s ease-out;
+}
+#root .fixed.inset-0.z-50 {
+  animation: vdgoFadeIn 0.16s ease-out;
+}
+#root .fixed.inset-0.z-50 > div {
+  animation: vdgoCardIn 0.18s ease-out;
+}
+#root div.absolute.z-50 {
+  animation: vdgoMenuIn 0.12s ease-out;
+}
+#root div[class*='z-[9999]'] {
+  animation: vdgoSheetIn 0.24s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   18. Телефон
+   -------------------------------------------------------------------------- */
+@media (max-width: 899px) and (hover: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  * {
+    scrollbar-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #root .fixed.inset-0.z-50 > div {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #root div[class*='z-[9999]'] {
+    max-width: 100% !important;
+    width: 100% !important;
+    top: auto !important;
+    height: min(88dvh, 100%) !important;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    border-left: 0 !important;
+    border-top: 1px solid var(--border);
+    animation: none !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   19. Печать
+   -------------------------------------------------------------------------- */
+@media print {
+  .vdgo-titlebar,
+  #root > div > div.h-9,
+  .vdgo-drawer-backdrop {
+    display: none !important;
+  }
+  html[data-vdgo-chrome='1'] body {
+    padding-top: 0 !important;
+  }
+  #root > div {
+    height: auto !important;
+  }
+}
+
