@@ -1,0 +1,311 @@
+/* =============================================================================
+   ВДГО Мастер — «Журнал выдачи проектов»
+   ============================================================================= */
+.vdgo-jr {
+  position: fixed;
+  inset: 0;
+  z-index: 7000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+.vdgo-jr[hidden] {
+  display: none !important;
+}
+.vdgo-jr-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.vdgo-jr-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.vdgo-jr-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--ink-700);
+  color: var(--accent);
+}
+.vdgo-jr-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.vdgo-jr-title {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.vdgo-jr-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.vdgo-jr-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 20px 28px;
+}
+.vdgo-jr-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--ink-800);
+  padding: 16px;
+}
+.vdgo-jr-card + .vdgo-jr-card {
+  margin-top: 14px;
+}
+.vdgo-jr-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vdgo-jr-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--ink-850);
+}
+.vdgo-jr-stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.vdgo-jr-stat-label {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-stat--accent .vdgo-jr-stat-value {
+  color: var(--accent);
+}
+.vdgo-jr-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vdgo-jr-bar .vdgo-jr-note {
+  flex: 1 1 200px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ink-750);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.vdgo-jr-btn:hover {
+  background: var(--ink-650);
+  border-color: var(--border-strong);
+}
+.vdgo-jr-btn--primary {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.vdgo-jr-btn--primary:hover {
+  background: #ffffff;
+}
+.vdgo-jr-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.vdgo-jr-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.vdgo-jr-status {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-status[data-tone='ok'] {
+  color: var(--success-ink);
+}
+.vdgo-jr-status[data-tone='err'] {
+  color: var(--danger-ink);
+}
+.vdgo-jr-warn {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--warning-border, rgba(217, 163, 92, 0.35));
+  border-radius: 8px;
+  background: var(--warning-soft, rgba(217, 163, 92, 0.08));
+  font-size: 11.5px;
+  color: var(--accent);
+}
+.vdgo-jr-scope {
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-table-wrap {
+  display: block;
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.vdgo-jr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 860px;
+}
+.vdgo-jr-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: var(--ink-800);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.vdgo-jr-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text-primary);
+}
+.vdgo-jr-table tr:last-child td {
+  border-bottom: 0;
+}
+.vdgo-jr-table td.num {
+  width: 38px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.vdgo-jr-table td.slaver {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.vdgo-jr-table td.date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.vdgo-jr-gs {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--danger-border, rgba(255, 92, 92, 0.35));
+  border-radius: 999px;
+  background: var(--danger-soft, rgba(255, 92, 92, 0.1));
+  color: var(--danger-ink, #ff6b6b);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.vdgo-jr-empty {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-mobile-slaver {
+  display: none;
+}
+.vdgo-jr-src {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.vdgo-jr-src a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 899px) {
+  .vdgo-jr {
+    top: var(--titlebar-h);
+    z-index: 8400;
+  }
+  .vdgo-jr-head {
+    padding: 14px 14px 10px;
+  }
+  .vdgo-jr-body {
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .vdgo-jr-title {
+    font-size: 17px;
+  }
+  .vdgo-jr-card {
+    padding: 13px;
+  }
+  .vdgo-jr-table-wrap {
+    max-height: calc(100vh - 380px);
+  }
+  /* На телефоне оставляем №, адрес и дату ТО; слесарь показывается под
+     адресом, остальные колонки есть в скачанном документе. */
+  .vdgo-jr-table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .vdgo-jr-table th:nth-child(2),
+  .vdgo-jr-table td:nth-child(2),
+  .vdgo-jr-table th:nth-child(5),
+  .vdgo-jr-table td:nth-child(5),
+  .vdgo-jr-table th:nth-child(6),
+  .vdgo-jr-table td:nth-child(6),
+  .vdgo-jr-table th:nth-child(7),
+  .vdgo-jr-table td:nth-child(7) {
+    display: none;
+  }
+  .vdgo-jr-table th:nth-child(1),
+  .vdgo-jr-table td:nth-child(1) {
+    width: 34px;
+  }
+  .vdgo-jr-table th:nth-child(3),
+  .vdgo-jr-table td:nth-child(3) {
+    width: auto;
+  }
+  .vdgo-jr-table th:nth-child(4),
+  .vdgo-jr-table td:nth-child(4) {
+    width: 88px;
+  }
+  .vdgo-jr-mobile-slaver {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    line-height: 1.25;
+    color: var(--text-tertiary);
+    white-space: normal;
+  }
+}
