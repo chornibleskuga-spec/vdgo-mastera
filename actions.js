@@ -665,32 +665,55 @@
     }, 2000);
   }
 
-  /* Табельные номера слесарей — взяты из присланных файлов табеля.
-     У кого номера нет, оставляем пусто: впишете сами. */
+  /* Табельные номера — из присланных файлов табеля и из tabel-template.xlsx.
+     У кого номера нет, оставляем пусто: впишете сами.
+     Для однофамильцев (Липчанский Сергей — слесарь, Липчанский Андрей — мастер)
+     храним полные ключи «фамилия имя», иначе номер одного попадал бы обоим. */
   var TABEL_NUMBERS = {
+    анисимов: 'ГВ00-12075',
     бастеев: 'ГВ00-10989',
     белолипецкий: 'ГВ00-10990',
     белоусов: 'ГВ00-10991',
+    бондаренко: 'ГВ00-12424',
     бочкарев: 'ГВ00-10992',
     ершов: 'ГВ00-10994',
     китаев: 'ГВ00-10996',
     клопов: 'ГВ00-10997',
     кувакин: 'ГВ00-10998',
-    липчанский: 'ГВ00-10999',
+    'липчанский сергей': 'ГВ00-10999',
+    'липчанский андрей': 'ГВ00-11009',
+    // Короткое имя в KPI-планшете: «Липчанский» — это Сергей Викторович.
+    // Андрей записан как «Липчанский Андрей» и получает свой номер по полному ключу.
+    'липчанский': 'ГВ00-10999',
     лукьяненко: 'ГВ00-11044',
+    муленков: 'ГВ00-11010',
     нерозников: 'ГВ00-11000',
     овчинников: 'ГВ00-11001',
+    пузикова: 'ГВ00-10987',
     романенко: 'ГВ00-11002',
     севастьянов: 'ГВ00-11003',
     соловьев: 'ГВ00-11004',
     тюрин: 'ГВ00-11006',
     усов: 'ГВ00-11007',
-    шибанов: 'ГВ00-11008'
+    шибанов: 'ГВ00-11008',
+    широкова: 'ГВ00-10988'
   };
 
+  function normName(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[.,;]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function tabelNumber(name) {
-    var key = String(name || '').trim().toLowerCase().replace(/ё/g, 'е').split(' ')[0];
-    return TABEL_NUMBERS[key] || '';
+    var key = normName(name);
+    if (!key) return '';
+    if (TABEL_NUMBERS[key]) return TABEL_NUMBERS[key];
+    var surname = key.split(' ')[0];
+    return TABEL_NUMBERS[surname] || '';
   }
 
   function daysInMonth(month, year) {
@@ -712,7 +735,7 @@
   };
 
   function isSpecialHours(name) {
-    var key = String(name || '').trim().toLowerCase().replace(/ё/g, 'е');
+    var key = normName(name);
     if (SPECIAL_HOURS[key]) return true;
     var words = key.split(' ');
     if (SPECIAL_HOURS[words[0]]) return true;
@@ -748,18 +771,28 @@
       var secondHours = [];
       var workedFirst = 0;
       var workedSecond = 0;
+      var workedFirstHours = 0;
+      var workedSecondHours = 0;
 
       first.forEach(function (day) {
         var mark = table[day] || '';
         firstCodes.push([mark, 1]);
-        firstHours.push([mark === 'Я' ? 8 : '', 1]);
-        if (mark === 'Я') workedFirst++;
+        var h = mark === 'Я' ? hoursFor(worker.name, month, year, day) : '';
+        firstHours.push([h, 1]);
+        if (mark === 'Я') {
+          workedFirst++;
+          workedFirstHours += h;
+        }
       });
       second.forEach(function (day) {
         var mark = table[day] || '';
         secondCodes.push([mark, 2]);
-        secondHours.push([mark === 'Я' ? 8 : '', 2]);
-        if (mark === 'Я') workedSecond++;
+        var h = mark === 'Я' ? hoursFor(worker.name, month, year, day) : '';
+        secondHours.push([h, 2]);
+        if (mark === 'Я') {
+          workedSecond++;
+          workedSecondHours += h;
+        }
       });
 
       var head = [index + 1, worker.name, tabelNumber(worker.name)];
@@ -771,9 +804,9 @@
       });
 
       grid.push(headFirst.concat(firstCodes, [[workedFirst, 1]]));
-      grid.push([['', 1], ['', 1], ['', 1]].concat(firstHours, [[workedFirst * 8, 1]]));
+      grid.push([['', 1], ['', 1], ['', 1]].concat(firstHours, [[workedFirstHours, 1]]));
       grid.push(headSecond.concat(secondCodes, [[workedSecond, 2]]));
-      grid.push([['', 2], ['', 2], ['', 2]].concat(secondHours, [[workedSecond * 8, 2]]));
+      grid.push([['', 2], ['', 2], ['', 2]].concat(secondHours, [[workedSecondHours, 2]]));
     });
 
     // Заголовок: дни в столбцах, чтобы было видно, где какая половина.
@@ -934,10 +967,22 @@
 
     var marks = kpiMarks(month, year);
     var byName = {};
+    var bySurname = {};
+    var byTabel = {};
     (workers || []).forEach(function (worker) {
-      var __key = String(worker.name).trim().toLowerCase().replace(/ё/g, 'е');
-      byName[__key] = worker;
-      byName[__key.split(' ')[0]] = worker; // и по одной фамилии
+      var key = normName(worker.name);
+      if (!key) return;
+      byName[key] = worker;
+      var words = key.split(' ');
+      if (words.length > 1) byName[words.slice(0, 2).join(' ')] = worker;
+      var surname = words[0];
+      if (!Object.prototype.hasOwnProperty.call(bySurname, surname)) {
+        bySurname[surname] = worker;
+      } else if (bySurname[surname] && bySurname[surname] !== worker) {
+        bySurname[surname] = null;
+      }
+      var num = tabelNumber(worker.name);
+      if (num) byTabel[num.toUpperCase()] = worker;
     });
 
     var cellOf = function (col, row) {
@@ -1011,17 +1056,21 @@
       var tabel = readCell('C', row);
       if (!tabel || !/^[А-ЯA-Z]{2}\d{2}-\d{5}$/.test(String(tabel))) return;
 
-      // Работника опознаём по фамилии из самого табеля (столбец B) — так не
-      // нужен список табельных номеров и работают любые слесари. Номер —
-      // запасной путь на случай, если фамилия написана иначе.
+      // Работника опознаём по табельному номеру (он уникален даже для
+      // однофамильцев), затем по полному ФИО из столбца B. Фамилия — только
+      // запасной путь и лишь когда она однозначна.
       var fio = readCell('B', row);
-      var surnameFromSheet = fio
-        ? String(fio).trim().toLowerCase().replace(/ё/g, 'е').split(' ')[0]
-        : '';
-      var worker = byName[surnameFromSheet] || null;
+      var fioKey = normName(fio);
+      var fioWords = fioKey ? fioKey.split(' ') : [];
+      var worker =
+        byTabel[String(tabel).trim().toUpperCase()] ||
+        byName[fioKey] ||
+        (fioWords.length > 1 ? byName[fioWords.slice(0, 2).join(' ')] : null) ||
+        (fioWords.length ? bySurname[fioWords[0]] : null) ||
+        null;
       if (!worker) {
         var surname = surnameByTabel(String(tabel));
-        worker = surname ? byName[surname] : null;
+        if (surname) worker = byName[surname] || bySurname[surname] || null;
       }
       if (!worker) return;
       var table = marks[worker.id] || {};

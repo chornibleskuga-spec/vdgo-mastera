@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'vdgo-master-v15';
+const CACHE_NAME = 'vdgo-master-v23';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

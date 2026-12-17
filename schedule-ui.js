@@ -709,6 +709,7 @@
       return;
     }
     importing = true;
+    window.__vdgoCaseImporting = true;
     fillNote = '';
     fillBtn.disabled = true;
     updateCaseBanner();
@@ -748,18 +749,26 @@
     chain
       .then(function () {
         importing = false;
+        window.__vdgoCaseImporting = false;
         fillNote = 'Добавлено ' + added + ' из ' + total + (failed ? ' (не найдено карточек: ' + failed + ')' : '');
         updateFillBox();
         updateCaseBanner();
         topLastSig = '';
         updateTopSearch();
         if (modalOpen) renderResults();
+        try {
+          window.dispatchEvent(new CustomEvent('vdgo-case-import-done'));
+        } catch (e) {}
       })
       .catch(function (error) {
         importing = false;
+        window.__vdgoCaseImporting = false;
         fillNote = 'Ошибка добавления: ' + (error && error.message ? error.message : error);
         updateFillBox();
         updateCaseBanner();
+        try {
+          window.dispatchEvent(new CustomEvent('vdgo-case-import-done'));
+        } catch (e) {}
       });
   }
 

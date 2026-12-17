@@ -1,0 +1,209 @@
+/* =============================================================================
+   ВДГО Мастер — уведомление о задачах (слева вверху) и журнал под календарём
+   ============================================================================= */
+.vdgo-reminder-toast {
+  position: fixed;
+  left: 268px;
+  top: 64px;
+  z-index: 9300;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 12px 12px 11px;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--ink-750);
+  color: var(--text-primary);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+  font-family: inherit;
+  cursor: pointer;
+  animation: vdgo-toast-in 0.22s ease-out both;
+}
+.vdgo-reminder-toast:hover {
+  border-color: var(--accent);
+}
+@keyframes vdgo-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.vdgo-reminder-toast-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.vdgo-reminder-toast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.vdgo-reminder-toast-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.vdgo-reminder-toast-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+.vdgo-reminder-toast-close {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px -3px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.vdgo-reminder-toast-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.vdgo-reminder-toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+.vdgo-reminder-toast-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.vdgo-reminder-toast-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.vdgo-reminder-toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vdgo-reminder-toast-more {
+  margin-top: 6px;
+  padding-left: 12px;
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+/* Окно уведомлений под календарём в разделе «Напоминания» */
+.vdgo-reminder-center {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  padding: 13px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 14px);
+  background: var(--surface, var(--ink-800));
+  max-height: 320px;
+}
+.vdgo-reminder-center-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.vdgo-reminder-center-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.vdgo-reminder-center-count {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+.vdgo-reminder-center-clear {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.vdgo-reminder-center-clear:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.vdgo-reminder-center-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+.vdgo-reminder-center-item {
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.vdgo-reminder-center-item:first-child {
+  border-top: 0;
+}
+.vdgo-reminder-center-date {
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+.vdgo-reminder-center-text {
+  overflow-wrap: anywhere;
+}
+.vdgo-reminder-center-empty {
+  padding: 4px 0 2px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+@media (min-width: 900px) {
+  .vdgo-reminders-left {
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+}
+@media (max-width: 899px) {
+  .vdgo-reminder-toast {
+    left: 12px;
+    top: calc(var(--titlebar-h, 52px) + 12px);
+    right: auto;
+    bottom: auto;
+    width: min(340px, calc(100vw - 24px));
+    max-width: none;
+  }
+  .vdgo-reminder-center {
+    max-height: 260px;
+  }
+}

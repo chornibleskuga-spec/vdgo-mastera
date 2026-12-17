@@ -55,16 +55,20 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 13.6h12.4"/><path d="M3.4 13.6V6.2M12.6 13.6V6.2"/><path d="M2.6 6.2h10.8"/><path d="M4.6 9.2h6.8M4.6 11.4h6.8" stroke-dasharray="1 2"/><path d="M8 2v2.6"/></svg>',
     journal:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.8" width="9.6" height="12.4" rx="2"/><path d="M5.6 5.2h4.8M5.6 8h4.8M5.6 10.8h3.2"/></svg>',
+    act:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.8" width="9.6" height="12.4" rx="2"/><path d="M5.6 5.2h4.8M5.6 7.8h3.2"/><path d="m8.4 11 1.2 1.2 2.2-2.4"/></svg>',
     home:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 7.4 8 2.9l5.6 4.5v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1z"/><path d="M6.4 13.7v-3.6h3.2v3.6"/></svg>'
   };
 
   /* Подписи пунктов → иконки. Совпадение по началу подписи. */
   var LABEL_ICONS = [
+    ['Акт ТО', 'act'],
     ['Работа', 'briefcase'],
     ['KPI', 'chart'],
     ['Кассы', 'receipt'],
     ['Прейскурант', 'tag'],
+    ['Напоминания', 'bell'],
     ['Раздел границ', 'boundaries'],
     ['Журнал выдачи проектов', 'journal'],
     ['История', 'clock'],
@@ -74,19 +78,21 @@
   /* Группы разделов: панель читается сверху вниз — от ежедневной работы
      к инструментам и справочникам. Пункты, которых нет в меню, пропускаются. */
   var GROUPS = [
-    { title: 'Рабочий день', labels: ['Работа', 'KPI планшет', 'Кассы'] },
-    { title: 'Инструменты', labels: ['Прейскурант', 'Раздел границ', 'Журнал выдачи проектов'] },
+    { title: 'Рабочий день', labels: ['Акт ТО', 'Работа', 'KPI планшет', 'Кассы'] },
+    { title: 'Инструменты', labels: ['Прейскурант', 'Напоминания', 'Раздел границ', 'Журнал выдачи проектов'] },
     { title: 'Справочники', labels: ['История', 'Справочники'] }
   ];
 
   /* Главный экран телефона: прямоугольники разделов вместо бокового меню.
      wide — карточка на две колонки, half — на одну. group — пункт с подменю. */
   var HOME_TILES = [
+    { label: 'Акт ТО', sub: 'Рабочий день · цены 2026', icon: 'act', size: 'wide' },
     { label: 'Работа', sub: 'Кейсы на сегодня', icon: 'briefcase', size: 'wide' },
     { label: 'KPI планшет', sub: 'Выработка и дежурства', icon: 'chart', size: 'half' },
     { label: 'Кассы', sub: 'Реестр кассовых аппаратов', icon: 'receipt', size: 'half' },
     { label: 'Прейскурант', sub: 'Расценки и расчёт', icon: 'tag', size: 'half' },
     { label: 'Раздел границ', sub: 'Акты, справки и схема', icon: 'boundaries', size: 'half', feature: true },
+    { label: 'Напоминания', sub: 'Календарь и заметки', icon: 'bell', size: 'wide' },
     { label: 'Журнал выдачи проектов', sub: 'По расписанию слесарей', icon: 'journal', size: 'wide' },
     { label: 'История', sub: 'Кейсы и KPI', icon: 'clock', size: 'half', group: 'history' },
     { label: 'Справочники', sub: '1С коды и отписка', icon: 'book', size: 'half', group: 'refs' },

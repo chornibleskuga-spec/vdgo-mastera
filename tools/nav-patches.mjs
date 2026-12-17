@@ -48,15 +48,19 @@ function defaultBundle() {
 const bundle = bundleArg ? path.resolve(bundleArg.slice('--bundle='.length)) : defaultBundle();
 
 /* --- Итоговая навигация -----------------------------------------------------
-   Рабочий день: Работа, KPI планшет, Кассы.
-   Инструменты: Прейскурант, Раздел границ, Журнал выдачи проектов.
+   Рабочий день: Акт ТО, Работа, KPI планшет, Кассы.
+   Инструменты: Прейскурант, Напоминания, Раздел границ, Журнал выдачи проектов.
    История: кейсы и KPI («История НД» удалена вместе с разделом «Нет дома»).
    -------------------------------------------------------------------------- */
 const NAV_FINAL =
-  'kD=[{id:"work",label:"Работа"},{id:"kpi",label:"KPI планшет"},{id:"cash",label:"Кассы"},{id:"price",label:"Прейскурант"},{id:"boundaries",label:"Раздел границ"},{id:"project-journal",label:"Журнал выдачи проектов"}]';
+  'kD=[{id:"workday",label:"Акт ТО"},{id:"work",label:"Работа"},{id:"kpi",label:"KPI планшет"},{id:"cash",label:"Кассы"},{id:"price",label:"Прейскурант"},{id:"reminders",label:"Напоминания"},{id:"boundaries",label:"Раздел границ"},{id:"project-journal",label:"Журнал выдачи проектов"}]';
 
 /* Варианты, которые могли остаться в бандле до текущей правки. */
 const NAV_VARIANTS = [
+  /* предыдущая версия: пункт назывался «Рабочий день» */
+  'kD=[{id:"workday",label:"Рабочий день"},{id:"work",label:"Работа"},{id:"kpi",label:"KPI планшет"},{id:"cash",label:"Кассы"},{id:"price",label:"Прейскурант"},{id:"reminders",label:"Напоминания"},{id:"boundaries",label:"Раздел границ"},{id:"project-journal",label:"Журнал выдачи проектов"}]',
+  /* без «Рабочего дня» и «Напоминаний» */
+  'kD=[{id:"work",label:"Работа"},{id:"kpi",label:"KPI планшет"},{id:"cash",label:"Кассы"},{id:"price",label:"Прейскурант"},{id:"boundaries",label:"Раздел границ"},{id:"project-journal",label:"Журнал выдачи проектов"}]',
   /* с «Разделом границ», до журнала */
   'kD=[{id:"work",label:"Работа"},{id:"kpi",label:"KPI планшет"},{id:"cash",label:"Кассы"},{id:"price",label:"Прейскурант"},{id:"boundaries",label:"Раздел границ"}]',
   /* исходный список приложения */
@@ -96,6 +100,81 @@ function applyArray(name, finalValue, variants) {
 
 applyArray('nav', NAV_FINAL, NAV_VARIANTS);
 applyArray('history', HISTORY_FINAL, HISTORY_VARIANTS);
+
+/* Напоминания: два состояния вместо трёх — «Не решен» / «Выполнен».
+   Внутренние значения статусов оставляем прежними («Выполнен»), чтобы старые
+   заметки не ломались; просто убираем третий вариант «В процессе». */
+const REMINDERS_STATUS_OLD = '"Не решен","В процессе","Выполнен';
+const REMINDERS_STATUS_NEW = '"Не решен","Выполнен';
+let remindersChanged = false;
+if (out.includes(REMINDERS_STATUS_OLD)) {
+  out = out.split(REMINDERS_STATUS_OLD).join(REMINDERS_STATUS_NEW);
+  remindersChanged = true;
+}
+/* На случай, если в бандл уже попали подписи «Решен» — возвращаем прежние. */
+if (out.includes('"Не решен","Решен')) {
+  out = out.split('"Не решен","Решен').join(REMINDERS_STATUS_NEW);
+  remindersChanged = true;
+}
+['r0={Решен:', 'kF={Решен:'].forEach((oldKey) => {
+  const newKey = oldKey.replace('Решен', 'Выполнен');
+  if (out.includes(oldKey)) {
+    out = out.split(oldKey).join(newKey);
+    remindersChanged = true;
+  }
+});
+report.push(remindersChanged ? 'reminders: статусы сведены к двум («Не решен» / «Выполнен»)' : 'reminders: статусы уже сведены к двум');
+
+/* Кейсы: карточки слесарей без адресов изначально свёрнуты.
+   Начальное состояние остаётся «все раскрыты» — иначе автоимпорт адресов
+   не находит поле ввода. Сворачивание делает эффект после того, как адреса
+   загружены: при D > 0 пустые карточки закрываются, остальные раскрыты. */
+const CASES_STATE_FINAL =
+  'const[y,_]=Z.useState(()=>{const R={};for(const F of t)R[F.id]=!0;return R})';
+const CASES_STATE_PER_WORKER =
+  'const[y,_]=Z.useState(()=>{const R={};for(const F of t){const A=(e.assignments||[]).find(C=>C.workerId===F.id);R[F.id]=!!(A&&A.addresses&&A.addresses.length)}return R})';
+if (out.includes(CASES_STATE_PER_WORKER)) {
+  out = out.replace(CASES_STATE_PER_WORKER, CASES_STATE_FINAL);
+  report.push('cases: начальное состояние карточек возвращено (автоимпорт адресов)');
+} else if (out.includes(CASES_STATE_FINAL)) {
+  report.push('cases: начальное состояние карточек в порядке');
+} else {
+  throw new Error('cases: не найден код начального состояния карточек кейса — патч не применим');
+}
+
+const CASES_EFFECT =
+  'Z.useEffect(()=>{const V=()=>{if(window.__vdgoCaseImporting)return;_(R=>{const N={...R};for(const F of t){const A=(e.assignments||[]).find(C=>C.workerId===F.id);N[F.id]=D>0?!!(A&&A.addresses&&A.addresses.length):!0}return N})};V();window.addEventListener("vdgo-case-import-done",V);return()=>window.removeEventListener("vdgo-case-import-done",V)},[D]);';
+const CASES_EFFECT_VARIANTS = [
+  'Z.useEffect(()=>{_(R=>{const N={...R};for(const F of t){const A=(e.assignments||[]).find(C=>C.workerId===F.id);N[F.id]=!!(A&&A.addresses&&A.addresses.length)}return N})},[e.assignments]);',
+  'Z.useEffect(()=>{_(R=>{const N={...R};for(const F of t){const A=(e.assignments||[]).find(C=>C.workerId===F.id);N[F.id]=!!(A&&A.addresses&&A.addresses.length)}return N})},[D]);',
+  'Z.useEffect(()=>{_(R=>{const N={...R};for(const F of t){const A=(e.assignments||[]).find(C=>C.workerId===F.id);N[F.id]=D>0?!!(A&&A.addresses&&A.addresses.length):!0}return N})},[D]);'
+];
+const CASES_ANCHOR =
+  'return F?F.addresses:[]};return x.jsxs("div",{className:"h-full flex flex-col",children:[';
+if (out.includes(CASES_EFFECT)) {
+  report.push('cases: авто-сворачивание при импорте адресов уже применено');
+} else {
+  let replaced = false;
+  for (const variant of CASES_EFFECT_VARIANTS) {
+    if (out.includes(variant)) {
+      out = out.replace(variant, CASES_EFFECT);
+      report.push('cases: авто-сворачивание при импорте адресов');
+      replaced = true;
+      break;
+    }
+  }
+  if (!replaced) {
+    if (out.includes(CASES_ANCHOR)) {
+      out = out.replace(
+        CASES_ANCHOR,
+        'return F?F.addresses:[]};' + CASES_EFFECT + 'return x.jsxs("div",{className:"h-full flex flex-col",children:['
+      );
+      report.push('cases: авто-сворачивание при импорте адресов');
+    } else {
+      throw new Error('cases: не найден якорь для автообновления карточек кейса — патч не применим');
+    }
+  }
+}
 
 const changed = out !== source;
 console.log(`Бандл: ${path.relative(root, bundle)}`);

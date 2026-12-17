@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
     <meta name="background-color" content="#0A0A0A" />
     <meta
       name="description"
-      content="ВДГО Мастер — управление работами: кейсы, KPI планшет, кассы, прейскурант и напоминания."
+      content="ВДГО Мастер — управление работами: рабочий день и акт ТО, кейсы, KPI планшет, кассы, прейскурант и напоминания."
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -51,10 +51,10 @@
     <!-- Действия, добавленные к приложению: миграции данных KPI, работа с кассами,
          выгрузка табеля. Загружается ДО бандла и без defer: миграции должны
          пройти раньше, чем приложение прочитает localStorage. -->
-    <script src="./actions.js?v=58"></script>
+    <script src="./actions.js?v=76"></script>
 
     <!-- Собранное приложение (исходников в репозитории нет, см. README) -->
-    <script type="module" crossorigin src="./assets/index-BPE8RHuQ.js?v=58"></script>
+    <script type="module" crossorigin src="./assets/index-BPE8RHuQ.js?v=79"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BxHpXEWR.css" />
 
     <!-- Фирменная тема: палитра, каркас, светлая и тёмная темы -->
@@ -62,7 +62,7 @@
     <!-- Набор линейных иконок приложения -->
     <link rel="stylesheet" href="./icons.css?v=58" />
     <!-- Каркас: боковая панель, бренд-блок, группы разделов, меню на телефоне -->
-    <script src="./chrome.js?v=66" defer></script>
+    <script src="./chrome.js?v=71" defer></script>
     <!-- Свои окна подтверждения вместо системных: системные не показываются
          в приложении с домашнего экрана iOS и блокируются в Chrome -->
     <script src="./dialogs.js?v=58" defer></script>
@@ -74,7 +74,17 @@
     <script src="./schedule-data.js?v=66" defer></script>
     <script src="./schedule-lib.js?v=66" defer></script>
     <script src="./journal.js?v=68" defer></script>
-    <script src="./schedule-ui.js?v=69" defer></script>
+    <script src="./schedule-ui.js?v=79" defer></script>
+
+    <!-- «Рабочий день»: акт ТО по ценам 2026, поиск слесарей, печать PDF;
+         «Напоминания»: календарь и заметки (два статуса) -->
+    <link rel="stylesheet" href="./workday.css?v=75" />
+    <link rel="stylesheet" href="./reminders-notify.css?v=79" />
+    <script src="./workday-data.js?v=70" defer></script>
+    <script src="./workday-streets.js?v=77" defer></script>
+    <script src="./workday.js?v=79" defer></script>
+    <script src="./reminders-fix.js?v=71" defer></script>
+    <script src="./reminders-notify.js?v=79" defer></script>
 
     <!-- «Раздел границ»: генерация акта, справки ТО и схемы газопровода.
          Тяжёлые библиотеки (ExcelJS, JSZip, SheetJS) и распознавание текста
@@ -133,7 +143,7 @@
         var info =
           'Приложение не запустилось.\n\n' +
           'Адрес страницы: ' + location.href + '\n' +
-          'Файл приложения: ./assets/index-BPE8RHuQ.js?v=58\n\n';
+          'Файл приложения: ./assets/index-BPE8RHuQ.js?v=79\n\n';
         if (location.protocol === 'file:') {
           root.innerHTML =
             '<pre style="padding:20px;font-family:monospace;font-size:13px;line-height:1.6;background:#fee;color:#900;border:1px solid #fcc;border-radius:10px;margin:20px;white-space:pre-wrap">' +
@@ -142,7 +152,7 @@
           return;
         }
         var probe = document.createElement('script');
-        probe.src = './assets/index-BPE8RHuQ.js?v=58';
+        probe.src = './assets/index-BPE8RHuQ.js?v=79';
         probe.onerror = function () {
           root.innerHTML =
             '<pre style="padding:20px;font-family:monospace;font-size:13px;line-height:1.6;background:#fee;color:#900;border:1px solid #fcc;border-radius:10px;margin:20px;white-space:pre-wrap">' +
